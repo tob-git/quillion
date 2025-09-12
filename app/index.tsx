@@ -13,6 +13,8 @@ import { Button } from '../src/components/Button';
 import { FileCard } from '../src/components/FileCard';
 import { ErrorBanner } from '../src/components/ErrorBanner';
 import { LoadingSkeleton } from '../src/components/LoadingSkeleton';
+// Import cache utils for development
+import '../src/utils/cacheUtils';
 
 export default function UploadScreen() {
   const {
@@ -23,6 +25,7 @@ export default function UploadScreen() {
     pickFile,
     startUpload,
     reset,
+    isBackgroundReady,
   } = useUploadJob({
     onDone: (result) => {
       router.push(`/questions/${result.jobId}`);
@@ -114,7 +117,7 @@ export default function UploadScreen() {
               />
             ) : (
               <Button
-                title="Generate Questions"
+                title={isBackgroundReady ? "View Questions ⚡" : "Generate Questions"}
                 onPress={handleGenerateQuestions}
                 disabled={!canGenerateQuestions}
                 loading={isProcessing}
@@ -187,6 +190,22 @@ const styles = StyleSheet.create({
   actions: {
     marginTop: 'auto',
     paddingTop: theme.spacing.lg,
+  },
+  statusContainer: {
+    alignItems: 'center',
+    padding: theme.spacing.lg,
+  },
+  statusText: {
+    fontSize: theme.textSizes.lg,
+    fontWeight: '600',
+    color: theme.colors.text,
+    textAlign: 'center',
+    marginBottom: theme.spacing.xs,
+  },
+  statusSubtext: {
+    fontSize: theme.textSizes.md,
+    color: theme.colors.muted,
+    textAlign: 'center',
   },
   processingContainer: {
     flex: 1,

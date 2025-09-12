@@ -33,25 +33,31 @@ export default function QuestionsScreen() {
     if (!jobId) return;
 
     try {
+      console.log('🔍 Questions screen fetching job with ID:', jobId);
       const result = await getJob(jobId);
       setJobResult(result);
       setError(null);
 
       if (result.status === 'done') {
+        console.log('✅ Job completed, stopping polling for:', jobId);
         setLoading(false);
       } else if (result.status === 'error') {
+        console.log('❌ Job failed, stopping polling for:', jobId);
         setLoading(false);
         setError(result.error || 'Job failed');
       } else if (result.status === 'processing') {
+        console.log('🔄 Job still processing, will continue polling:', jobId);
         // Continue polling
         setPollCount(prev => prev + 1);
         
         if (pollCount >= MAX_POLL_ATTEMPTS) {
+          console.log('⏰ Polling timeout reached for:', jobId);
           setLoading(false);
           setError('Request timed out. Please try again.');
         }
       }
     } catch (err) {
+      console.log('💥 Error fetching job:', jobId, err);
       setLoading(false);
       const message = err instanceof Error ? err.message : 'Failed to load questions';
       setError(message);
@@ -61,11 +67,19 @@ export default function QuestionsScreen() {
   useEffect(() => {
     if (!jobId) return;
 
+    // Initial fetch
     fetchJob();
 
+    // Only set up polling if job is still processing after initial fetch
     if (loading && jobResult?.status === 'processing') {
+      console.log('🔄 Setting up polling interval for processing job:', jobId);
       const interval = setInterval(fetchJob, POLL_INTERVAL_MS);
-      return () => clearInterval(interval);
+      return () => {
+        console.log('🛑 Clearing polling interval for:', jobId);
+        clearInterval(interval);
+      };
+    } else if (jobResult?.status === 'done' || jobResult?.status === 'error') {
+      console.log('🚫 Skipping polling setup - job already completed:', jobId, 'status:', jobResult.status);
     }
   }, [jobId, fetchJob, loading, jobResult?.status]);
 
